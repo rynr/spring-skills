@@ -1,7 +1,7 @@
 ---
 name: spring-web
 description: Guide Spring Web MVC for REST controllers, request validation, error handling, and API conventions. Use when creating REST endpoints, handling validation, or designing consistent API responses.
-version: 1.0.0
+version: 0.1.0
 tags: [rest, controllers, validation, error-handling]
 triggers:
   - creating REST controllers or endpoints

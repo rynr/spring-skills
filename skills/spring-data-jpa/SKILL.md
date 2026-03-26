@@ -1,7 +1,7 @@
 ---
 name: spring-data-jpa
 description: Guide Spring Data JPA usage including entity design, repositories, queries, projections, and performance optimization. Use when designing data models, writing repository interfaces, or troubleshooting JPA query performance.
-version: 1.0.0
+version: 0.1.0
 tags: [database, jpa, repositories, queries, entities]
 triggers:
   - creating JPA entities or repositories

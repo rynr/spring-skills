@@ -1,7 +1,7 @@
 ---
 name: spring-boot
 description: Guide Spring Boot project setup, configuration, profiles, and auto-configuration. Use when starting new Spring Boot projects, structuring configuration, working with profiles, or troubleshooting auto-configuration.
-version: 1.0.0
+version: 0.1.0
 tags: [core, configuration, profiles, auto-configuration]
 triggers:
   - setting up a new Spring Boot project

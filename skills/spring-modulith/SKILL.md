@@ -1,7 +1,7 @@
 ---
 name: spring-modulith
 description: Guide Spring Modulith architecture and development. Use when structuring Spring Boot applications into modules, defining module boundaries, working with application events, configuring module-aware Flyway migrations, or when the user mentions modulith, application modules, or inter-module communication.
-version: 1.0.0
+version: 0.1.0
 tags: [architecture, modularity, events, modules]
 triggers:
   - structuring Spring Boot applications into modules

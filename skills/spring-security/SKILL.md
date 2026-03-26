@@ -1,7 +1,7 @@
 ---
 name: spring-security
 description: Guide Spring Security configuration including OAuth2 Resource Server, JWT, SecurityFilterChain, method security, and CORS. Use when securing Spring Boot APIs, configuring authentication/authorization, or testing secured endpoints.
-version: 1.0.0
+version: 0.1.0
 tags: [security, oauth2, jwt, authentication, authorization]
 triggers:
   - configuring Spring Security filter chain

@@ -1,7 +1,7 @@
 ---
 name: spring-testing
 description: Guide Spring Boot testing strategies including test slices, MockMvc, WebTestClient, Testcontainers, Spock, and reactive testing. Use when writing or improving tests for Spring applications.
-version: 1.0.0
+version: 0.1.0
 tags: [testing, mockmvc, testcontainers, spock, junit, webtestclient, reactive]
 triggers:
   - writing unit or integration tests for Spring applications

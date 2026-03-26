@@ -1,7 +1,7 @@
 ---
 name: spring-flyway
 description: Guide Flyway database migrations in Spring Boot including naming conventions, versioning strategy, safe migration patterns, module-aware migrations, and troubleshooting. Use when creating or managing database schema migrations.
-version: 1.0.0
+version: 0.1.0
 tags: [database, migrations, flyway, schema]
 triggers:
   - creating or managing database migrations

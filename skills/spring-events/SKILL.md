@@ -1,7 +1,7 @@
 ---
 name: spring-events
 description: Guide Spring application events including publishing, listening, transactional event handling, async processing, and the event publication registry. Use when implementing event-driven communication within a Spring application.
-version: 1.0.0
+version: 0.1.0
 tags: [events, async, event-driven, pub-sub]
 triggers:
   - implementing event-driven communication within a Spring application
