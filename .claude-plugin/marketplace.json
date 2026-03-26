@@ -1,0 +1,13 @@
+{
+  "name": "rynr-spring-skills",
+  "owner": {
+    "name": "rynr"
+  },
+  "plugins": [
+    {
+      "name": "spring-skills",
+      "source": ".",
+      "description": "Expert-level Spring ecosystem guidance for Boot, Web, Data JPA, Security, Testing, Events, Flyway, Modulith, GraphQL, and Kafka"
+    }
+  ]
+}
