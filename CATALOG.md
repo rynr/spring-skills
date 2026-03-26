@@ -1,0 +1,100 @@
+# Skill Catalog
+
+Browse skills by category or search by tag.
+
+## By Category
+
+### Core
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-boot](skills/spring-boot/SKILL.md) | Project setup, configuration, profiles, auto-configuration | `core` `configuration` `profiles` `auto-configuration` |
+
+### Architecture
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-modulith](skills/spring-modulith/SKILL.md) | Module boundaries, events, verification, testing | `architecture` `modularity` `events` `modules` |
+
+### Web
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-web](skills/spring-web/SKILL.md) | REST controllers, validation, error handling, CORS | `rest` `controllers` `validation` `error-handling` |
+| [spring-graphql](skills/spring-graphql/SKILL.md) | DGS/Spring GraphQL, federation, data loaders | `graphql` `dgs` `federation` `data-loaders` |
+
+### Data
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-data-jpa](skills/spring-data-jpa/SKILL.md) | Entities, repositories, queries, projections | `database` `jpa` `repositories` `queries` `entities` |
+| [spring-flyway](skills/spring-flyway/SKILL.md) | Database migrations, naming, versioning, module-aware | `database` `migrations` `flyway` `schema` |
+
+### Security
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-security](skills/spring-security/SKILL.md) | OAuth2, JWT, security filters, method security | `security` `oauth2` `jwt` `authentication` `authorization` |
+
+### Messaging & Events
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-events](skills/spring-events/SKILL.md) | Application events, async processing, event publication registry | `events` `async` `event-driven` `pub-sub` |
+| [spring-kafka](skills/spring-kafka/SKILL.md) | Consumers, producers, error handling, testing | `kafka` `messaging` `streaming` `consumers` `producers` |
+
+### Testing
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-testing](skills/spring-testing/SKILL.md) | MockMvc, Testcontainers, Spock, test slices | `testing` `mockmvc` `testcontainers` `spock` `junit` |
+
+## Tag Index
+
+| Tag | Skills |
+|-----|--------|
+| `architecture` | spring-modulith |
+| `async` | spring-events |
+| `authentication` | spring-security |
+| `authorization` | spring-security |
+| `auto-configuration` | spring-boot |
+| `configuration` | spring-boot |
+| `consumers` | spring-kafka |
+| `controllers` | spring-web |
+| `core` | spring-boot |
+| `database` | spring-data-jpa, spring-flyway |
+| `data-loaders` | spring-graphql |
+| `dgs` | spring-graphql |
+| `entities` | spring-data-jpa |
+| `error-handling` | spring-web |
+| `event-driven` | spring-events |
+| `events` | spring-modulith, spring-events |
+| `federation` | spring-graphql |
+| `flyway` | spring-flyway |
+| `graphql` | spring-graphql |
+| `jpa` | spring-data-jpa |
+| `junit` | spring-testing |
+| `jwt` | spring-security |
+| `kafka` | spring-kafka |
+| `messaging` | spring-kafka |
+| `mockmvc` | spring-testing |
+| `modularity` | spring-modulith |
+| `modules` | spring-modulith |
+| `oauth2` | spring-security |
+| `producers` | spring-kafka |
+| `profiles` | spring-boot |
+| `pub-sub` | spring-events |
+| `queries` | spring-data-jpa |
+| `repositories` | spring-data-jpa |
+| `rest` | spring-web |
+| `schema` | spring-flyway |
+| `security` | spring-security |
+| `spock` | spring-testing |
+| `streaming` | spring-kafka |
+| `testcontainers` | spring-testing |
+| `testing` | spring-testing |
+| `validation` | spring-web |
+
+## Suggested Combinations
+
+**REST API with database:**
+spring-boot + spring-web + spring-data-jpa + spring-flyway + spring-security + spring-testing
+
+**Event-driven modular monolith:**
+spring-boot + spring-modulith + spring-events + spring-kafka + spring-data-jpa + spring-testing
+
+**GraphQL API:**
+spring-boot + spring-graphql + spring-data-jpa + spring-security + spring-testing

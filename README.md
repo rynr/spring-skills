@@ -1,0 +1,68 @@
+# Spring Skills
+
+A curated collection of agent-agnostic skills for the Spring (Java) ecosystem. Each skill is a self-contained markdown file that any AI coding assistant can consume to provide expert-level guidance.
+
+## What is a Skill?
+
+A skill is a structured markdown document that teaches an AI assistant how to guide you through a specific technology or practice. Skills contain best practices, conventions, decision frameworks, anti-patterns, and code examples — distilled from official documentation and real-world experience.
+
+## Available Skills
+
+| Skill | Description |
+|-------|-------------|
+| [spring-boot](skills/spring-boot/SKILL.md) | Project setup, configuration, profiles, auto-configuration |
+| [spring-modulith](skills/spring-modulith/SKILL.md) | Module boundaries, events, verification, testing |
+| [spring-security](skills/spring-security/SKILL.md) | OAuth2, JWT, security filters, method security |
+| [spring-data-jpa](skills/spring-data-jpa/SKILL.md) | Entities, repositories, queries, projections |
+| [spring-web](skills/spring-web/SKILL.md) | REST controllers, validation, error handling, CORS |
+| [spring-testing](skills/spring-testing/SKILL.md) | MockMvc, Testcontainers, Spock, test slices |
+| [spring-events](skills/spring-events/SKILL.md) | Application events, async processing, event publication registry |
+| [spring-flyway](skills/spring-flyway/SKILL.md) | Database migrations, naming, versioning, module-aware migrations |
+| [spring-kafka](skills/spring-kafka/SKILL.md) | Consumers, producers, error handling, testing |
+| [spring-graphql](skills/spring-graphql/SKILL.md) | DGS/Spring GraphQL, federation, data loaders |
+
+See [CATALOG.md](CATALOG.md) for a browsable index with tags.
+
+## How to Use
+
+### Quick Start
+
+1. Pick the skill(s) relevant to your project from the catalog
+2. Feed the skill content to your AI assistant using one of the integration methods below
+
+### Integration by AI Tool
+
+Each tool has its own convention for loading context. Copy or reference the skill file accordingly:
+
+| AI Tool | Where to place the skill |
+|---------|--------------------------|
+| Claude Code | `.claude/skills/<skill-name>/SKILL.md` or reference in `CLAUDE.md` |
+| Cursor | `.cursor/rules/<skill-name>.md` |
+| GitHub Copilot | Reference in `.github/copilot-instructions.md` |
+| Windsurf | `.windsurfrules` or `.windsurf/rules/<skill-name>.md` |
+| Amp | `.amp/skills/<skill-name>.md` |
+| Cline | `.cline/rules/<skill-name>.md` |
+
+**Any LLM / Chat Interface** — Paste the skill content into your system prompt or conversation context.
+
+Consult your AI tool's documentation for the most current instructions on loading custom context.
+
+### Combining Skills
+
+Skills are designed to be composable. Pick only the ones relevant to your project. For a typical Spring Boot web application, you might use:
+- `spring-boot` + `spring-web` + `spring-data-jpa` + `spring-testing` + `spring-flyway`
+
+For an event-driven modular application:
+- `spring-boot` + `spring-modulith` + `spring-events` + `spring-kafka` + `spring-testing`
+
+## Skill Format
+
+Each skill follows a consistent format documented in [FORMAT.md](FORMAT.md). Skills use YAML frontmatter for metadata and structured markdown for content. This makes them parseable by tools while remaining human-readable.
+
+## Contributing
+
+Want to improve a skill or add a new one? See [FORMAT.md](FORMAT.md) for the skill authoring guide.
+
+## License
+
+MIT
