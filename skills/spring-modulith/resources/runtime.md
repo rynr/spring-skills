@@ -42,11 +42,29 @@ spring.modulith.runtime.verification-enabled=true  # Verify module structure at 
 
 ## Actuator Endpoint
 
-`/actuator/modulith` — exposes module structure (names, dependencies, types) as JSON. Requires `spring-modulith-starter-insight`.
+`/actuator/modulith` — exposes module structure as JSON. Requires `spring-modulith-starter-insight`.
+
+Response includes per module:
+- `name` — module identifier
+- `basePackage` — root package
+- `dependencies` — list with `target` and `types` (`DEFAULT`, `USES_COMPONENT`, `EVENT_LISTENER`)
+- `namedInterfaces` — exposed named interfaces
+- `parent` / `nested` — nesting relationships (1.3+)
+
+Use the dependency `types` field to identify coupling patterns: many `USES_COMPONENT` dependencies suggest tight coupling that should be replaced with events.
 
 ## Observability
 
 `spring-modulith-starter-insight` auto-instruments all module API beans with Micrometer spans. Traces cross-module calls and async event flows. Compatible with Zipkin, OpenTelemetry, Datadog.
+
+For debugging async event flows across modules:
+- Each `@ApplicationModuleListener` invocation gets its own span, linked to the publishing span
+- Use distributed tracing to follow event chains across module boundaries
+- The span names include the module and listener method for easy identification
+
+```properties
+spring.modulith.default-async-termination=2s  # Grace period for async event processing on shutdown
+```
 
 ## Moments API (Passage of Time)
 
@@ -67,6 +85,8 @@ Available: `HourHasPassed`, `DayHasPassed`, `WeekHasPassed`, `MonthHasPassed`, `
 spring.modulith.moments.enable-time-machine=false  # Enable TimeMachine bean for testing
 spring.modulith.moments.granularity=hours           # hours or days
 spring.modulith.moments.zone-id=UTC
+spring.modulith.moments.locale=en
+spring.modulith.moments.quarter-start-month=JANUARY
 ```
 
 ## All Configuration Properties
@@ -76,7 +96,18 @@ spring.modulith.moments.zone-id=UTC
 spring.modulith.events.republish-outstanding-events-on-restart=true
 spring.modulith.events.completion-mode=UPDATE|DELETE|ARCHIVE
 spring.modulith.events.jdbc.schema-initialization.enabled=true
+spring.modulith.events.jdbc.schema=<schema-name>
+spring.modulith.events.jdbc.use-legacy-structure=false
+spring.modulith.events.externalization.enabled=true
 spring.modulith.events.externalization.serialize-externalization=true
+spring.modulith.events.kafka.enable-json=true
+spring.modulith.events.rabbitmq.enable-json=true
+
+# Event Staleness Monitor (2.0+)
+spring.modulith.events.staleness.published=5m
+spring.modulith.events.staleness.processing=5m
+spring.modulith.events.staleness.resubmitted=5m
+spring.modulith.events.staleness.check-interval=1m
 
 # Module Detection
 spring.modulith.detection-strategy=direct-sub-packages|explicitly-annotated|<custom-class>
@@ -84,11 +115,13 @@ spring.modulith.detection-strategy=direct-sub-packages|explicitly-annotated|<cus
 # Runtime
 spring.modulith.runtime.verification-enabled=true|false
 spring.modulith.runtime.flyway-enabled=true|false
+spring.modulith.default-async-termination=2s
 
 # Moments
 spring.modulith.moments.enable-time-machine=false
 spring.modulith.moments.granularity=hours|days
 spring.modulith.moments.zone-id=UTC
+spring.modulith.moments.locale=en
 spring.modulith.moments.quarter-start-month=JANUARY
 
 # Change-Aware Tests

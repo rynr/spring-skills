@@ -31,6 +31,18 @@ ApplicationModules.of(Application.class)
     .throwIfPresent();
 ```
 
+Use `detectViolations().filter()` during migration to suppress known violations while progressively tightening module boundaries.
+
+### Custom Verification (jMolecules)
+
+```java
+ApplicationModules.of(Application.class)
+    .verify(VerificationOptions.defaults()
+        .addingCustomVerification(/* custom ArchUnit rules */));
+```
+
+When jMolecules is on the classpath, hexagonal architecture rules (ports/adapters) are verified automatically alongside module boundaries.
+
 ## @ApplicationModuleTest
 
 Replaces `@SpringBootTest` — bootstraps only the target module's Spring context.
