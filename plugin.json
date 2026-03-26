@@ -1,0 +1,5 @@
+{
+  "name": "spring-skills",
+  "description": "Expert-level Spring ecosystem guidance for Boot, Web, Data JPA, Security, Testing, Events, Flyway, Modulith, GraphQL, and Kafka",
+  "version": "0.1.0"
+}

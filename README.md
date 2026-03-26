@@ -30,7 +30,16 @@ See [CATALOG.md](CATALOG.md) for a browsable index with tags.
 1. Pick the skill(s) relevant to your project from the catalog
 2. Feed the skill content to your AI assistant using one of the integration methods below
 
-### Integration by AI Tool
+### Claude Code (Plugin)
+
+Install all skills at once as a Claude Code plugin:
+
+```sh
+/plugin marketplace add https://gitlab.com/rynr/spring-skills.git
+/plugin install spring-skills@rynr-spring-skills
+```
+
+### Other AI Tools
 
 Each tool has its own convention for loading context. Copy or reference the skill file accordingly:
 
