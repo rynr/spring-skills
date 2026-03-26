@@ -10,7 +10,6 @@ triggers:
   - configuring module-aware Flyway migrations
   - inter-module communication patterns
   - migrating a monolith to modular architecture
-  - nested module structures
 spring_versions:
   boot: ">=3.2"
   project: "Spring Modulith >=2.0"
@@ -25,12 +24,12 @@ Enforces modular architecture in Spring Boot through package conventions, event-
 
 ## When to Use
 
-- Structuring a Spring Boot application into logical modules with enforced boundaries
-- Deciding between event-driven and direct API communication between modules
-- Setting up module verification tests and architecture documentation
-- Configuring module-aware Flyway migrations or module initialization order
-- Migrating an existing monolith to a modular architecture
-- Debugging module boundary violations or event publication failures
+- Structuring modules with enforced boundaries or named interfaces
+- Choosing between event-driven and direct API communication
+- Setting up verification tests or architecture documentation
+- Configuring module-aware Flyway or initialization order
+- Migrating a monolith to modular architecture
+- Debugging boundary violations or event publication failures
 
 ## Conventions
 
@@ -46,26 +45,10 @@ com.example.app/                  # Main application package
 │   └── spi/                      # @NamedInterface("spi") — selectively exposed
 ├── inventory/                    # Another module
 │   └── tracking/                 # Nested module (@ApplicationModule on package-info.java)
-│       ├── internal/             # Internal to nested module
-│       └── TrackingService.java  # Nested module API
 └── shared/                       # Shared kernel (@Modulithic.sharedModules)
 ```
 
-### Nested Modules (1.3+)
-
-Annotate a sub-package with `@ApplicationModule` to create a nested module inside a parent:
-
-```java
-// package-info.java in com.example.app.inventory.tracking
-@ApplicationModule
-package com.example.app.inventory.tracking;
-```
-
-Access rules for nested modules:
-- Nested modules **can** access their parent module's internals
-- Parent modules **can** access nested module code
-- Other top-level modules **cannot** access nested module internals
-- Use for large modules that need internal structure without splitting into separate top-level modules
+**Nested modules (1.3+):** Annotate a sub-package's `package-info.java` with `@ApplicationModule`. Nested modules can access parent internals and vice versa; other top-level modules cannot access nested internals.
 
 ### Module Configuration
 
@@ -76,7 +59,6 @@ class AppApplication {}
 ```
 
 ```java
-// package-info.java — explicit dependency whitelist
 @ApplicationModule(
     type = Type.CLOSED,                                  // OPEN for legacy migration only
     allowedDependencies = {"order", "shipping :: spi"}   // "module", "module :: named", "module :: *"
@@ -87,146 +69,71 @@ package com.example.app.inventory;
 | Module Type | Behavior | Use Case |
 |-------------|----------|----------|
 | `CLOSED` (default) | Sub-packages are internal, only root = API | New modules |
-| `OPEN` | All types exposed including sub-packages | Legacy migration (transitional — tighten to CLOSED) |
+| `OPEN` | All types exposed including sub-packages | Legacy migration only — tighten to CLOSED |
 
-### Module Detection Strategies
-
-```properties
-spring.modulith.detection-strategy=direct-sub-packages|explicitly-annotated|<custom-class>
-```
+### Detection Strategies
 
 | Strategy | Behavior | When to Use |
 |----------|----------|-------------|
-| `direct-sub-packages` (default) | Every direct sub-package of the main class is a module | Convention-over-configuration projects |
-| `explicitly-annotated` | Only `@ApplicationModule`-annotated packages become modules | Multi-module Gradle/Maven projects where not every package is a module |
-| Custom class | Implement `ApplicationModuleDetectionStrategy` | Non-standard package layouts |
+| `direct-sub-packages` (default) | Every direct sub-package = a module | Convention-over-configuration |
+| `explicitly-annotated` | Only `@ApplicationModule`-annotated packages | Multi-module Gradle/Maven projects |
+| Custom `ApplicationModuleDetectionStrategy` | Full control | Non-standard package layouts |
 
-For multi-project builds contributing modules from external JARs, implement `ApplicationModuleSourceFactory` and register via `META-INF/spring.factories`.
-
-### Documentation Generation
-
-```java
-new Documenter(modules)
-    .writeModulesAsPlantUml()                // C4/UML component diagram
-    .writeIndividualModulesAsPlantUml()       // Per-module diagrams
-    .writeModuleCanvases();                   // Tabular overview per module
-```
-
-Module Canvas auto-detects per module: Spring components by stereotype, aggregate roots, published events, listened events, and configuration properties. Useful for onboarding and architecture review.
+Set via `spring.modulith.detection-strategy`. For external JARs, implement `ApplicationModuleSourceFactory` (register via `META-INF/spring.factories`).
 
 ### Guidelines
 
-- **One module = one bounded context** — align modules with domain boundaries
-- **Events over direct calls** for cross-module communication (see Decision Guide for when direct calls are acceptable)
+- **One module = one bounded context** — align with domain boundaries
+- **Events over direct calls** for cross-module communication (see Decision Guide for exceptions)
 - **Keep module APIs small** — expose only what other modules genuinely need
-- **Run `ApplicationModules.of(App.class).verify()` in CI** to catch violations early
-- **Event types in publisher's root package** (part of module API); **listeners in `internal/`** (implementation detail)
-- **Declare `allowedDependencies`** to make module contracts explicit and enforceable
-- **Use named interfaces for SPIs** — expose extension points without exposing internals
-- **Many `@MockitoBean` in a module test = high coupling** — replace direct cross-module bean references with events
+- **Run `verify()` in CI** — catch violations early
+- **Event types in publisher's root package**; listeners in `internal/`
+- **Declare `allowedDependencies`** — make contracts explicit and enforceable
+- **Named interfaces for SPIs** — expose extension points without exposing internals
+- **Many `@MockitoBean` = high coupling** — replace direct cross-module bean references with events
 
 ## Decision Guide
 
 ### Events vs Direct API Calls
-- **Use events when**: modules should be independently deployable later, listener failure should NOT fail the publisher, multiple modules react to the same trigger
-- **Use direct API calls when**: the caller needs a synchronous return value, there is a single well-known consumer, the operation is within the same bounded context
+- **Events**: modules should be independently deployable, listener failure must not fail publisher, multiple modules react to same trigger
+- **Direct calls**: caller needs synchronous return value, single well-known consumer, same bounded context
 
 ### Completion Mode (Event Publication Registry)
-- **`UPDATE`** (default): Entries remain after completion. Pair with scheduled purge via `CompletedEventPublications.deletePublicationsOlderThan()`
-- **`DELETE`**: High-throughput systems where audit trail is unnecessary
-- **`ARCHIVE`**: Regulated domains requiring event audit trail (finance, healthcare)
+- **`UPDATE`** (default): entries remain; pair with scheduled purge
+- **`DELETE`**: high-throughput, no audit trail needed
+- **`ARCHIVE`**: regulated domains requiring event audit trail
 
 ### Bootstrap Mode (@ApplicationModuleTest)
-- **`STANDALONE`** (default): Use for all module tests. Mock cross-module dependencies with `@MockitoBean`
-- **`DIRECT_DEPENDENCIES`**: Only when testing event flows between two specific modules
-- **`ALL_DEPENDENCIES`**: Almost never — recreates `@SpringBootTest` and defeats isolation purpose
+- **`STANDALONE`** (default): use for all module tests; mock cross-module deps
+- **`DIRECT_DEPENDENCIES`**: testing event flows between two specific modules
+- **`ALL_DEPENDENCIES`**: almost never — recreates `@SpringBootTest`
 
 ### @Externalized vs Programmatic Config
-- **`@Externalized`**: Simple topic + routing key per event. Use for most cases
-- **`EventExternalizationConfiguration`**: Complex routing logic, custom serialization/headers, or centralized externalization control
+- **`@Externalized`**: simple topic + routing key per event (most cases)
+- **`EventExternalizationConfiguration`**: complex routing, custom serialization, centralized control
 
 ## Anti-Patterns
 
-- **The Leaky Repository** — Never expose repositories in module root package. They are implementation details; other modules should call service methods, not query your data directly. Leaking repositories creates tight data coupling that prevents independent module evolution.
-- **The Synchronous Trap** — Never use `@EventListener` for cross-module events. Use `@ApplicationModuleListener` instead. Plain `@EventListener` runs synchronously in the publisher's transaction, so a listener failure rolls back the publisher — cascading failures across module boundaries.
-- **The Consumer-Owned Event** — Never put event types in the consumer's package. Events belong in the *publisher's* root package. Placing them in the consumer creates a reverse dependency that `verify()` will reject — the publisher would depend on the consumer.
-- **The God Context** — Never default to `ALL_DEPENDENCIES` bootstrap mode. It bootstraps the entire context, defeating the speed and isolation benefits of `@ApplicationModuleTest`. Start with `STANDALONE`, escalate only when proven necessary.
-- **The Silent Drift** — Never skip `modules.verify()` in CI. Architectural violations accumulate silently. By the time you notice, untangling is 10x harder than preventing. Add it to your CI pipeline as a non-optional gate.
-- **The False Open** — Never use `Type.OPEN` on new modules. It exists solely as a migration aid for legacy code. New modules should always be `CLOSED` to enforce encapsulation from the start.
+- **The Leaky Repository** — Never expose repositories in root package. Other modules should call services, not query your data.
+- **The Synchronous Trap** — Never use `@EventListener` for cross-module events. Use `@ApplicationModuleListener`. Plain `@EventListener` runs in the publisher's transaction — listener failure rolls back the publisher.
+- **The Consumer-Owned Event** — Never put events in the consumer's package. Events belong in the publisher's root package. Consumer placement creates a reverse dependency `verify()` rejects.
+- **The God Context** — Never default to `ALL_DEPENDENCIES` bootstrap mode. It defeats isolation. Start with `STANDALONE`.
+- **The Silent Drift** — Never skip `verify()` in CI. Violations accumulate silently; untangling later is 10x harder.
+- **The False Open** — Never use `Type.OPEN` on new modules. It exists solely for legacy migration.
+- **The Missing Idempotency** — Never assume listeners execute exactly once. The Event Publication Registry resubmits failed events. Listeners must be idempotent — use unique constraints, conditional updates, or deduplication checks.
 
-## Migration Playbook
+## Supporting Files
 
-Adopting Spring Modulith in an existing monolith:
+Load on demand for specific topics:
 
-1. **Add dependencies and `@Modulithic`** — Add the BOM and starter-core. Annotate your main class. Run `ApplicationModules.of(App.class)` to see what Spring Modulith auto-detects as modules.
+**References:**
+- **`references/events.md`** — Publishing, listening, externalization, publication lifecycle, staleness, saga patterns, failed event management
+- **`references/testing.md`** — Scenario API, verification tests, bootstrap modes, change-aware CI
+- **`references/runtime.md`** — Flyway conventions, initializers, Moments API, observability, all config properties
+- **`references/migration.md`** — Migration playbook (monolith to modulith), troubleshooting, dependencies (Gradle + Maven)
 
-2. **Start all modules as `OPEN`** — This makes the existing code compile without violations. Run `verify()` — it will pass because `OPEN` modules expose everything.
-
-3. **Generate documentation** — Use the `Documenter` to produce PlantUML diagrams and Module Canvases. This reveals the actual dependency graph — often surprising.
-
-4. **Tighten one module at a time** — Pick the module with fewest inbound dependencies. Change it to `CLOSED`. Run `verify()`. Fix violations by:
-   - Moving shared types to the module's root package (making them API)
-   - Creating named interfaces (`spi/`) for extension points
-   - Replacing direct bean access with events
-   - Moving truly shared types to a `shared` module
-
-5. **Use `detectViolations().filter()` during transition** — Suppress known violations you plan to fix later:
-   ```java
-   ApplicationModules.of(App.class)
-       .detectViolations()
-       .filter(v -> !v.getMessage().contains("legacy.util"))
-       .throwIfPresent();
-   ```
-
-6. **Add event-driven communication incrementally** — Don't convert everything at once. Start with the most painful coupling points where module changes frequently cascade.
-
-7. **Gate CI on `verify()`** — Once all modules are `CLOSED`, make verification a CI gate. From this point, the architecture is enforced automatically.
-
-## Dependencies
-
-### Gradle
-
-```gradle
-dependencyManagement {
-    imports { mavenBom "org.springframework.modulith:spring-modulith-bom:${springModulithVersion}" }
-}
-dependencies {
-    implementation 'org.springframework.modulith:spring-modulith-starter-core'
-    implementation 'org.springframework.modulith:spring-modulith-starter-jpa'      // or -jdbc, -mongodb
-    implementation 'org.springframework.modulith:spring-modulith-events-kafka'     // event externalization
-    implementation 'org.springframework.modulith:spring-modulith-moments'          // passage of time
-    runtimeOnly    'org.springframework.modulith:spring-modulith-runtime'          // initializers + module-aware Flyway
-    runtimeOnly    'org.springframework.modulith:spring-modulith-starter-insight'  // actuator + observability
-    testImplementation 'org.springframework.modulith:spring-modulith-starter-test'
-    testImplementation 'org.springframework.modulith:spring-modulith-junit'        // change-aware tests (CI)
-}
-```
-
-### Maven
-
-```xml
-<dependencyManagement>
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.modulith</groupId>
-            <artifactId>spring-modulith-bom</artifactId>
-            <version>${spring-modulith.version}</version>
-            <type>pom</type>
-            <scope>import</scope>
-        </dependency>
-    </dependencies>
-</dependencyManagement>
-```
-
-Use the BOM version compatible with your Spring Boot version. Check the [Spring Modulith releases](https://github.com/spring-projects/spring-modulith/releases) for the mapping.
-
-## Resource Files
-
-Load these when working on specific topics:
-
-- **`resources/events.md`** — Event publishing, listening, externalization, publication registry, lifecycle states, staleness monitoring, saga patterns, and managing incomplete/completed/failed publications
-- **`resources/testing.md`** — Scenario API patterns (stimulate, publish, state-change), verification tests, bootstrap modes, change-aware CI testing
-- **`resources/runtime.md`** — Module-aware Flyway conventions, ApplicationModuleInitializer, Moments API, observability, all configuration properties
+**Examples:**
+- **`examples/patterns.md`** — Module setup, cross-module events with idempotent listeners, event externalization, Scenario API tests, production event management, module-aware Flyway
 
 ## References
 
