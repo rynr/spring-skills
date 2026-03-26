@@ -12,7 +12,7 @@ Browse skills by category or search by tag.
 ### Architecture
 | Skill | Description | Tags |
 |-------|-------------|------|
-| [spring-modulith](skills/spring-modulith/SKILL.md) | Module boundaries, events, verification, testing | `architecture` `modularity` `events` `modules` |
+| [spring-modulith](skills/spring-modulith/SKILL.md) | Module boundaries, events, verification, migration, testing | `architecture` `modularity` `events` `modules` `modular-monolith` |
 
 ### Web
 | Skill | Description | Tags |
@@ -48,6 +48,7 @@ Browse skills by category or search by tag.
 |-----|--------|
 | `architecture` | spring-modulith |
 | `async` | spring-events |
+| `modular-monolith` | spring-modulith |
 | `authentication` | spring-security |
 | `authorization` | spring-security |
 | `auto-configuration` | spring-boot |

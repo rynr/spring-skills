@@ -4,7 +4,7 @@ This file provides guidance to AI Agents when working with code in this reposito
 
 ## Project Overview
 
-Spring Skills is a curated collection of **agent-agnostic skills** for the Spring (Java) ecosystem. This is a documentation repository, not a compilable project — there are no build tools, tests, or source code. Each skill is a self-contained markdown file that any AI coding assistant can consume to provide expert-level Spring guidance.
+Spring Skills is a curated collection of **agent-agnostic skills** for the Spring (Java) ecosystem, following the [Agent Skills](https://agentskills.io) open standard. This is a documentation repository, not a compilable project — there are no build tools, tests, or source code. Each skill is a self-contained markdown file that any AI coding assistant can consume to provide expert-level Spring guidance.
 
 **Repository**: `gitlab.com/rynr/spring-skills`
 
@@ -13,7 +13,9 @@ Spring Skills is a curated collection of **agent-agnostic skills** for the Sprin
 ```
 skills/<skill-name>/
   SKILL.md              # Main skill file (required)
-  references/           # Deep-dive reference files (optional)
+  references/           # Deep-dive reference material (optional)
+  examples/             # Worked examples and patterns (optional)
+  scripts/              # Executable scripts (optional)
 CATALOG.md              # Browsable index with tags and suggested combinations
 FORMAT.md               # Skill authoring guide and format specification
 ```
@@ -22,10 +24,10 @@ FORMAT.md               # Skill authoring guide and format specification
 
 Every skill follows the structure defined in `FORMAT.md`:
 
-- **YAML frontmatter**: `name`, `description`, `version`, `tags` (required); `triggers`, `spring_versions`, `depends_on` (optional)
-- **Markdown body**: Overview, When to Use, Conventions, Decision Guide, Anti-Patterns, Code Examples, References
+- **YAML frontmatter**: `name`, `description` (standard fields); `version`, `tags`, `triggers`, `spring_versions`, `depends_on` (repository-specific)
+- **Markdown body**: Overview, When to Use, Conventions, Decision Guide, Anti-Patterns, Supporting Files, References
 - **Version**: `1.0.0` for complete skills, `0.1.0` for stubs/in-progress
-- Target size: 150-300 lines in SKILL.md, move deeper content to `references/`
+- Target size: 100-200 lines in SKILL.md, hard limit 500 lines. Move detailed content to supporting files
 
 ## Authoring Conventions
 
@@ -33,8 +35,9 @@ Every skill follows the structure defined in `FORMAT.md`:
 - **Explain WHY**: Every rule needs a rationale
 - **Name anti-patterns**: Named patterns are memorable and referenceable
 - **Use imperative mood**: "Use X", "Prefer Y over Z", "Never do W"
-- **Code examples**: Show patterns and decisions, not boilerplate. Keep minimal and annotated
+- **Code examples**: Show patterns and decisions, not boilerplate. Move worked examples to `examples/`
 - **Triggers must be specific**: "creating JPA entities" not "doing database stuff"
+- **Progressive disclosure**: Agent sees description first, then SKILL.md, then supporting files only when needed
 - All guidance targets **Spring Boot 3.2+** and **Java 17+**
 
 ## Current Skill Status
@@ -46,7 +49,7 @@ Every skill follows the structure defined in `FORMAT.md`:
 - When editing a skill, always check `FORMAT.md` for the expected structure
 - When adding a new skill, also update `CATALOG.md` with the entry and appropriate tags
 - Skills declare `depends_on` to indicate complementary skills — keep these consistent with `CATALOG.md` combinations
-- Reference files go in `references/` subdirectory within the skill folder
+- Reference material goes in `references/`, worked examples in `examples/`, scripts in `scripts/`
 
 # currentDate
 Today's date is 2026-03-26.
