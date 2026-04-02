@@ -45,7 +45,7 @@ Every skill follows the structure defined in `FORMAT.md`:
 
 ## Current Skill Status
 
-12 skills in evaluation (`0.1.0`): spring-framework, spring-boot, spring-web, spring-data-jpa, spring-security, spring-testing, spring-events, spring-flyway, spring-modulith, spring-graphql, spring-kafka, spring-ai
+13 skills: spring-framework, spring-boot, spring-web, spring-data-jpa, spring-security, spring-testing, spring-events, spring-flyway, spring-modulith, spring-graphql, spring-kafka, spring-ai, spring-versions
 
 ## Plugin Agents
 

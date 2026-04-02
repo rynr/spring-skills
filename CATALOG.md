@@ -9,6 +9,7 @@ Browse skills by category or search by tag.
 |-------|-------------|------|
 | [spring-framework](skills/spring-framework/SKILL.md) | DI, bean lifecycle, AOP, proxy mechanics, @Transactional, @Async, @Configuration | `core` `dependency-injection` `aop` `transactions` `proxies` `lifecycle` `async` |
 | [spring-boot](skills/spring-boot/SKILL.md) | Project setup, configuration, profiles, observability, auto-configuration | `core` `configuration` `profiles` `auto-configuration` `observability` `virtual-threads` |
+| [spring-versions](skills/spring-versions/SKILL.md) | Version numbers, release schedule, compatibility matrix, support timelines | `versions` `releases` `compatibility` `dependencies` `bom` |
 
 ### Architecture
 | Skill | Description | Tags |
@@ -60,12 +61,15 @@ Browse skills by category or search by tag.
 | `authentication` | spring-security |
 | `authorization` | spring-security |
 | `auto-configuration` | spring-boot |
+| `bom` | spring-versions |
+| `compatibility` | spring-versions |
 | `configuration` | spring-boot |
 | `chatclient` | spring-ai |
 | `consumers` | spring-kafka |
 | `controllers` | spring-web |
 | `core` | spring-framework, spring-boot |
 | `database` | spring-data-jpa, spring-flyway |
+| `dependencies` | spring-versions |
 | `dependency-injection` | spring-framework |
 | `data-loaders` | spring-graphql |
 | `dgs` | spring-graphql |
@@ -95,6 +99,7 @@ Browse skills by category or search by tag.
 | `transactional-events` | spring-events |
 | `queries` | spring-data-jpa |
 | `rag` | spring-ai |
+| `releases` | spring-versions |
 | `repositories` | spring-data-jpa |
 | `rest` | spring-web |
 | `schema` | spring-flyway |
@@ -107,6 +112,7 @@ Browse skills by category or search by tag.
 | `tool-calling` | spring-ai |
 | `transactions` | spring-framework |
 | `validation` | spring-web |
+| `versions` | spring-versions |
 
 ## Suggested Combinations
 

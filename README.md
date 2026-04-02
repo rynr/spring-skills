@@ -22,8 +22,9 @@ A skill is a structured markdown document that teaches an AI assistant how to gu
 | [spring-kafka](skills/spring-kafka/SKILL.md) | Draft | Consumers, producers, error handling, testing |
 | [spring-graphql](skills/spring-graphql/SKILL.md) | Draft | DGS/Spring GraphQL, federation, data loaders |
 | [spring-ai](skills/spring-ai/SKILL.md) | **Reviewed** | ChatClient, structured output, tool calling, RAG, advisors, MCP |
+| [spring-versions](skills/spring-versions/SKILL.md) | **Reviewed** | Version numbers, release schedule, compatibility matrix, support timelines |
 
-> **Note:** `spring-framework`, `spring-boot`, `spring-modulith`, `spring-events`, and `spring-ai` have been reviewed and refined. All other skills are initial drafts and still work in progress.
+> **Note:** `spring-framework`, `spring-boot`, `spring-modulith`, `spring-events`, `spring-ai`, and `spring-versions` have been reviewed and refined. All other skills are initial drafts and still work in progress.
 
 See [CATALOG.md](CATALOG.md) for a browsable index with tags.
 
