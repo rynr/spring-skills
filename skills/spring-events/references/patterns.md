@@ -1,8 +1,8 @@
-# Spring Events Advanced Patterns — Reference
+# Spring Events Advanced Patterns
 
 ## Choreography-Based Saga
 
-Multiple modules collaborate through events without a central orchestrator. Each module reacts to events and publishes its own:
+Multiple modules collaborate through events without a central orchestrator:
 
 ```
 OrderModule                  PaymentModule                InventoryModule
@@ -10,55 +10,35 @@ OrderModule                  PaymentModule                InventoryModule
     |-- OrderPlaced ------------>|                            |
     |                            |-- PaymentProcessed ------->|
     |                            |                            |-- StockReserved --> done
-    |                            |                            |
     |                        (on failure)                     |
     |                            |-- PaymentFailed ---------->|
     |<-- OrderCancelled ---------|                            |-- StockReleased
 ```
 
-Each step is an `@ApplicationModuleListener` in its module. The Event Publication Registry ensures delivery.
+Each step is an `@ApplicationModuleListener`. The Event Publication Registry ensures delivery.
 
-### Compensation
-
-When a downstream step fails, publish a compensating event:
+**Design rule:** For every forward event, define what compensating event is needed if a later step fails. Compensation is not optional.
 
 ```java
-// In InventoryModule
 @ApplicationModuleListener
 void on(PaymentFailed event) {
     inventoryService.releaseStock(event.orderId());
     events.publishEvent(new StockReleased(event.orderId()));
 }
-
-// In OrderModule
-@ApplicationModuleListener
-void on(PaymentFailed event) {
-    orderService.cancel(event.orderId());
-    events.publishEvent(new OrderCancelled(event.orderId()));
-}
 ```
-
-Design rule: for every forward event, consider what compensating event is needed if a later step fails.
 
 ## Event Versioning
 
-Events are contracts. When you need to change an event's structure:
+Events are contracts. Prefer additive evolution:
 
 ### Additive Changes (Non-Breaking)
-
-Add new optional fields with defaults:
 
 ```java
 // V1
 public record OrderCompleted(String orderId, BigDecimal totalAmount) {}
 
-// V2 — backward compatible, new field with default
-public record OrderCompleted(
-    String orderId,
-    BigDecimal totalAmount,
-    String currencyCode           // New — listeners that don't use it are unaffected
-) {
-    // Convenience constructor for backward compatibility in tests
+// V2 — new field with default, backward compatible
+public record OrderCompleted(String orderId, BigDecimal totalAmount, String currencyCode) {
     public OrderCompleted(String orderId, BigDecimal totalAmount) {
         this(orderId, totalAmount, "EUR");
     }
@@ -67,71 +47,53 @@ public record OrderCompleted(
 
 ### Breaking Changes
 
-If you must remove or rename fields:
-
-1. **Create a new event type** (`OrderCompletedV2`)
-2. **Publish both versions** during a migration period
-3. **Migrate listeners** to the new type
-4. **Remove the old event** once all listeners are migrated
+1. Create a new event type (`OrderCompletedV2`)
+2. Publish both during migration
+3. Migrate listeners to the new type
+4. Remove the old event
 
 Avoid breaking changes — additive evolution is almost always sufficient.
 
 ## Idempotent Listeners
 
-Listeners must handle redelivery gracefully. The Event Publication Registry retries on failure, and application restarts resubmit outstanding events.
+The Event Publication Registry guarantees at-least-once delivery. Listeners must handle redelivery.
+
+### Natural Idempotency (Preferred)
+
+```java
+@ApplicationModuleListener
+void on(OrderCompleted event) {
+    shipment.setStatus(ShipmentStatus.READY);     // Safe to repeat
+    shipmentRepository.save(shipment);
+}
+```
 
 ### Deduplication by Event ID
 
+For non-idempotent operations (increments, transfers):
+
 ```java
-public record OrderCompleted(
-    UUID eventId,                   // Unique per publication
-    String orderId,
-    BigDecimal totalAmount,
-    Instant completedAt
-) {
+public record OrderCompleted(UUID eventId, String orderId, BigDecimal totalAmount, Instant completedAt) {
     public OrderCompleted(String orderId, BigDecimal totalAmount) {
         this(UUID.randomUUID(), orderId, totalAmount, Instant.now());
     }
 }
-```
 
-```java
 @ApplicationModuleListener
 void on(OrderCompleted event) {
     if (processedEventRepository.existsByEventId(event.eventId())) {
-        return;     // Already processed — skip
+        return;
     }
-    // ... process event
+    account.incrementBalance(event.totalAmount());
     processedEventRepository.save(new ProcessedEvent(event.eventId()));
 }
 ```
 
-### Natural Idempotency
-
-Prefer operations that are naturally idempotent:
-
-```java
-// Idempotent — setting a status is safe to repeat
-@ApplicationModuleListener
-void on(OrderCompleted event) {
-    shipment.setStatus(ShipmentStatus.READY);     // Same result if called twice
-    shipmentRepository.save(shipment);
-}
-
-// NOT idempotent — incrementing is dangerous to repeat
-@ApplicationModuleListener
-void on(OrderCompleted event) {
-    account.incrementBalance(event.totalAmount()); // Doubles the amount on retry
-}
-```
-
-For non-idempotent operations, use deduplication or database constraints (unique indexes).
+Use database constraints (unique indexes) as a safety net even with deduplication.
 
 ## Event Enrichment
 
-Sometimes listeners need data the publisher doesn't own. Two approaches:
-
-### Approach 1: Listener Queries Its Own Data (Preferred)
+### Listener Queries Its Own Data (Preferred)
 
 ```java
 // Publisher sends minimal event
@@ -145,61 +107,158 @@ void on(OrderCompleted event) {
 }
 ```
 
-### Approach 2: Enrichment in the Event (Only When Publisher Owns the Data)
+**Never query another module's data to enrich an event** — it creates hidden coupling.
+
+## @EventListener Advanced Features
+
+### Return Value Chaining
+
+`@EventListener` methods can return an event (or `Collection<?>`) to publish automatically:
 
 ```java
-// Only include data the publisher already has
-events.publishEvent(new OrderCompleted(orderId, totalAmount, customerEmail));
+@EventListener
+OrderShipped on(PaymentProcessed event) {
+    return new OrderShipped(event.orderId());    // Published automatically
+}
 ```
 
-**Never query another module's data to enrich an event** — it creates a hidden coupling.
+Does **not** work with `@Async` — return value is silently ignored.
 
 ## Conditional Listening
 
 ### SpEL Conditions
 
 ```java
-@EventListener(condition = "#event.totalAmount > 1000")
-void on(OrderCompleted event) {
-    // Only triggered for high-value orders
+@EventListener(condition = "#event.totalAmount.compareTo(T(java.math.BigDecimal).valueOf(1000)) > 0")
+void onHighValueOrder(OrderCompleted event) {
     vipService.flagForReview(event.orderId());
 }
 ```
+
+Requires `-parameters` compiler flag for argument name access in SpEL.
 
 ### Multiple Event Types
 
 ```java
 @EventListener({OrderCompleted.class, OrderCancelled.class})
-void on(Object event) {
-    // Triggered for both event types — use instanceof to branch
+void on(Object event) { /* instanceof to branch */ }
+```
+
+Prefer separate methods per event type — `instanceof` in listeners is a code smell.
+
+## Generic Events and Type Erasure
+
+`@EventListener` for generic events (e.g., `EntityCreatedEvent<Person>`) doesn't work due to type erasure. The fix:
+
+```java
+public class EntityCreatedEvent<T> implements ResolvableTypeProvider {
+    private final T entity;
+
+    public EntityCreatedEvent(T entity) { this.entity = entity; }
+
+    @Override
+    public ResolvableType getResolvableType() {
+        return ResolvableType.forClassWithGenerics(
+            getClass(), ResolvableType.forInstance(entity));
+    }
+
+    public T getEntity() { return entity; }
 }
 ```
 
-Prefer separate methods per event type — `instanceof` checks in listeners are a code smell.
+Now `@EventListener` for `EntityCreatedEvent<Person>` correctly matches.
 
-## Scheduled Event Resubmission
+## Event Publication Registry Deep Dive
 
-For production systems, schedule periodic resubmission of stuck events:
+### Publication Lifecycle (Modulith 2.0)
+
+| State | Description |
+|-------|-------------|
+| `PUBLISHED` | Stored, waiting to be processed |
+| `PROCESSING` | Listener claimed and is executing |
+| `COMPLETED` | Listener finished successfully |
+| `FAILED` | Listener threw or marked by staleness monitor |
+| `RESUBMITTED` | Previously failed, queued for reprocessing |
+
+Tracked metadata: `getLastResubmissionDate()`, `getCompletionAttempts()`.
+
+### Staleness Monitor
+
+Automatically marks stuck publications as `FAILED`:
+
+```yaml
+spring:
+  modulith:
+    events:
+      staleness:
+        published: PT1H        # Mark PUBLISHED entries older than 1h as FAILED
+        processing: PT1H       # Mark PROCESSING entries older than 1h as FAILED
+        resubmitted: PT1H      # Mark RESUBMITTED entries older than 1h as FAILED
+        check-interval: PT10S  # How often to check
+```
+
+Default: all zero (disabled). Enable in production to catch stuck publications.
+
+### Resubmission with Policies
 
 ```java
-@Configuration
-@EnableScheduling
-class EventMaintenanceConfig {}
+@Scheduled(fixedDelay = 60_000)
+void resubmitFailedEvents() {
+    failedEvents.resubmit(
+        ResubmissionOptions.defaults()
+            .withBatchSize(100)
+            .withMinAge(Duration.ofMinutes(5))
+            .withFilter(pub -> pub.getCompletionAttempts() < 3)
+    );
+}
 
+@Scheduled(cron = "0 0 3 * * *")
+void purgeCompletedEvents() {
+    completedEvents.deletePublicationsOlderThan(Duration.ofDays(30));
+}
+```
+
+### Completion Modes
+
+| Mode | Behavior | Use When |
+|------|----------|----------|
+| `UPDATE` | Marks row as complete (keeps in same table) | Simple setups, small volume |
+| `DELETE` | Removes row on completion | High volume, no audit trail needed |
+| `ARCHIVE` | Moves to archive table on completion | Audit trail + clean active table |
+
+### Registry Trigger Annotation (Modulith 2.1)
+
+By default, all `@TransactionalEventListener(AFTER_COMMIT)` create registry entries — including Spring's internal events which may not be serializable.
+
+```yaml
+spring:
+  modulith:
+    events:
+      registry-trigger-annotation: org.springframework.modulith.events.ApplicationModuleListener
+```
+
+Set this to only track `@ApplicationModuleListener` events, avoiding serialization failures with non-serializable framework events.
+
+## Scheduled Event Maintenance
+
+Production checklist for event-driven systems:
+
+```java
 @Component
 @RequiredArgsConstructor
 class EventMaintenanceJob {
-
-    private final IncompleteEventPublications incompleteEvents;
+    private final FailedEventPublications failedEvents;
     private final CompletedEventPublications completedEvents;
 
-    @Scheduled(fixedDelay = 60_000)    // Every minute
+    @Scheduled(fixedDelay = 60_000)
     void resubmitStuckEvents() {
-        incompleteEvents.resubmit(pub ->
-            pub.getPublicationDate().isBefore(Instant.now().minus(Duration.ofMinutes(5))));
+        failedEvents.resubmit(
+            ResubmissionOptions.defaults()
+                .withMinAge(Duration.ofMinutes(5))
+                .withFilter(pub -> pub.getCompletionAttempts() < 3));
     }
 
-    @Scheduled(cron = "0 0 3 * * *")  // Daily at 3 AM
+    @Scheduled(cron = "0 0 3 * * *")
     void purgeCompletedEvents() {
         completedEvents.deletePublicationsOlderThan(Duration.ofDays(30));
     }
@@ -209,7 +268,9 @@ class EventMaintenanceJob {
 ## Key Guidelines
 
 - **Design event flows as DAGs** — never create cycles. Draw the flow before implementing
-- **Compensation is not optional** — every saga step needs a reverse. Plan it upfront
+- **Compensation is not optional** — every saga step needs a reverse
 - **Version events additively** — add fields, don't remove or rename
-- **Idempotency is the listener's responsibility** — the infrastructure guarantees at-least-once, not exactly-once
-- **Keep events thin** — IDs and essential state. Listeners query their own stores for details
+- **Idempotency is the listener's responsibility** — infrastructure guarantees at-least-once, not exactly-once
+- **Keep events thin** — IDs and essential state. Listeners query their own stores
+- **Enable staleness monitoring in production** — stuck publications are invisible without it
+- **Set max completion attempts** — prevent infinite retry loops with `withFilter(pub -> pub.getCompletionAttempts() < N)`

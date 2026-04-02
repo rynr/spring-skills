@@ -35,7 +35,7 @@ Browse skills by category or search by tag.
 ### Messaging & Events
 | Skill | Description | Tags |
 |-------|-------------|------|
-| [spring-events](skills/spring-events/SKILL.md) | Application events, async processing, event publication registry | `events` `async` `event-driven` `pub-sub` |
+| [spring-events](skills/spring-events/SKILL.md) | Application events, transactional listeners, async processing, event publication registry | `events` `async` `event-driven` `pub-sub` `transactional-events` |
 | [spring-kafka](skills/spring-kafka/SKILL.md) | Consumers, producers, error handling, testing | `kafka` `messaging` `streaming` `consumers` `producers` |
 
 ### Testing
@@ -83,6 +83,7 @@ Browse skills by category or search by tag.
 | `profiles` | spring-boot |
 | `proxies` | spring-framework |
 | `pub-sub` | spring-events |
+| `transactional-events` | spring-events |
 | `queries` | spring-data-jpa |
 | `repositories` | spring-data-jpa |
 | `rest` | spring-web |

@@ -1,294 +1,230 @@
 ---
 name: spring-events
-description: Guide Spring application events including publishing, listening, transactional event handling, async processing, and the event publication registry. Use when implementing event-driven communication within a Spring application.
-version: 0.1.0
-tags: [events, async, event-driven, pub-sub]
+description: Guide Spring application events including publishing, listening, transactional event handling, async processing, and the event publication registry. Use when implementing event-driven communication within a Spring application, debugging silent event loss, or configuring @TransactionalEventListener.
+version: 0.2.0
+tags: [events, async, event-driven, pub-sub, transactional-events]
 triggers:
   - implementing event-driven communication within a Spring application
   - publishing or listening to application events
   - configuring async event processing
   - using the event publication registry for guaranteed delivery
-  - ensuring transactional event delivery
+  - debugging why @TransactionalEventListener is not firing
   - designing event classes and payload conventions
+  - choosing between @EventListener and @TransactionalEventListener
 spring_versions:
+  framework: ">=6.1"
+  latest_targeted: "7.0"
   boot: ">=3.2"
-depends_on: [spring-boot]
+depends_on: [spring-framework, spring-boot]
 ---
 
 # Spring Events
 
-Conventions for event-driven communication within Spring Boot 3.2+ applications. Covers event design, publishing, listening, transactional binding, async processing, and the event publication registry.
+**Pattern:** Process
 
-**Do NOT Load** for external messaging (Kafka, RabbitMQ) — use spring-kafka or the appropriate messaging skill. For module-boundary enforcement and module-aware event patterns, combine with the spring-modulith skill.
+Conventions for event-driven communication within Spring applications. Targets **Framework 7** / **Boot 4.0**. Most guidance applies to Framework 6.1+ / Boot 3.2+.
+
+**Mental model:** Events are notifications of something that already happened. The publisher doesn't know or care who listens. Listeners are responsible for their own transactions, idempotency, and failure handling.
+
+**Do NOT Load** for external messaging (Kafka, RabbitMQ) — use spring-kafka or the appropriate messaging skill. For module-boundary enforcement, combine with spring-modulith.
+
+## When to Use
+
+- Publishing domain events within a Spring application
+- Choosing between `@EventListener`, `@TransactionalEventListener`, and `@ApplicationModuleListener`
+- Debugging why an event listener is not firing
+- Configuring async event processing with proper context propagation
+- Using the Event Publication Registry for guaranteed delivery
 
 ## Event Design
 
-Events are immutable records describing something that happened. Name them in past tense:
+Events are immutable records named in past tense — they describe something that happened, not a command:
 
 ```java
-// Good — past tense, describes what happened
 public record OrderCompleted(String orderId, BigDecimal totalAmount, Instant completedAt) {}
-public record PaymentReceived(String paymentId, String orderId, BigDecimal amount) {}
-public record StockReserved(String orderId, List<String> productIds) {}
-
-// Bad — imperative, describes what should happen (that's a command, not an event)
-// public record CompleteOrder(String orderId) {}
 ```
-
-### Event Payload Rules
 
 - **Include the aggregate ID** — listeners need it to look up related data
-- **Include only data the publisher owns** — don't query other domains to enrich the event
-- **Keep payloads small** — include IDs and essential fields, not full entity graphs. Listeners query their own data if needed
-- **Use value types** — `String`, `BigDecimal`, `Instant`, `UUID`, enums. Never include entities or Spring beans
-
-### Event Location
-
-Place event records where they belong in the dependency graph:
-
-- **Same module/package**: in the package that publishes them (part of the public API)
-- **Cross-module (Spring Modulith)**: in the publishing module's root package — see spring-modulith skill
-
-## Publishing Events
-
-```java
-@Service
-@RequiredArgsConstructor
-class OrderService {
-
-    private final OrderRepository orderRepository;
-    private final ApplicationEventPublisher events;
-
-    @Transactional
-    public Order completeOrder(String orderId) {
-        var order = orderRepository.findById(orderId)
-            .orElseThrow(() -> new OrderNotFoundException(orderId));
-
-        order.complete();
-        orderRepository.save(order);
-
-        events.publishEvent(new OrderCompleted(
-            order.getId(),
-            order.getTotalAmount(),
-            Instant.now()
-        ));
-
-        return order;
-    }
-}
-```
-
-- **Publish within a `@Transactional` method** — this ensures `@TransactionalEventListener` handlers fire at the right phase
-- **Publish after the state change** — the event describes something that already happened in this transaction
-- **One event per significant state change** — not every setter call, but meaningful domain transitions
-
-## Listening to Events
-
-### @EventListener — Synchronous, Same Transaction
-
-```java
-@Component
-class OrderMetricsListener {
-
-    @EventListener
-    void on(OrderCompleted event) {
-        // Runs synchronously in the publisher's thread and transaction
-        // If this throws, the publisher's transaction rolls back
-        metrics.incrementOrderCount();
-    }
-}
-```
-
-Use for: in-process side effects that **must** succeed or fail with the publisher.
-
-### @TransactionalEventListener — After Transaction Commit
-
-```java
-@Component
-class NotificationListener {
-
-    @TransactionalEventListener                          // Default: AFTER_COMMIT
-    void on(OrderCompleted event) {
-        // Runs after the publishing transaction commits
-        // Failure here does NOT roll back the publisher's transaction
-        notificationService.sendOrderConfirmation(event.orderId());
-    }
-}
-```
-
-Use for: side effects that should only happen if the main operation succeeded (notifications, cache updates, logging).
-
-### Transaction Phases
-
-| Phase | When it Fires | Typical Use |
-|-------|--------------|-------------|
-| `AFTER_COMMIT` (default) | After successful commit | Notifications, cache invalidation, async triggers |
-| `AFTER_ROLLBACK` | After rollback | Compensation, alert on failure |
-| `AFTER_COMPLETION` | After commit or rollback | Cleanup regardless of outcome |
-| `BEFORE_COMMIT` | Before commit, still in transaction | Validation, enrichment, derived writes |
-
-```java
-@TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
-void on(PaymentAttempted event) {
-    alertService.paymentFailed(event.orderId());
-}
-```
-
-### @ApplicationModuleListener (Spring Modulith)
-
-```java
-@ApplicationModuleListener    // = @Async + @Transactional(REQUIRES_NEW) + @TransactionalEventListener
-void on(OrderCompleted event) {
-    // Runs asynchronously in its own transaction after publisher commits
-    // Tracked by the Event Publication Registry for retry on failure
-}
-```
-
-**Prefer `@ApplicationModuleListener`** for cross-module events when using Spring Modulith. It combines async execution, its own transaction, and guaranteed delivery in one annotation.
+- **Include only data the publisher owns** — never query other domains to enrich
+- **Use value types** — `String`, `BigDecimal`, `Instant`, `UUID`, enums. Never entities or Spring beans
+- **Keep payloads small** — IDs and essential fields. Listeners query their own data if needed
 
 ## Choosing the Right Listener
 
 | Scenario | Annotation | Why |
 |----------|-----------|-----|
-| Update in-memory cache/counter | `@EventListener` | Must be immediate, in same transaction |
-| Send notification after success | `@TransactionalEventListener` | Only if the main operation committed |
-| Cross-module side effect | `@ApplicationModuleListener` | Async, own transaction, retry support |
-| Write to another aggregate | `@TransactionalEventListener(BEFORE_COMMIT)` | Still in publisher's transaction |
+| In-memory cache/counter | `@EventListener` | Synchronous, same transaction. Failure rolls back publisher |
+| Notification after success | `@TransactionalEventListener` | Only fires after commit |
+| Cross-module side effect | `@ApplicationModuleListener` | Async, own TX, retry via registry |
+| Derived write before commit | `@TransactionalEventListener(BEFORE_COMMIT)` | Still in publisher's transaction |
 
-## Async Event Processing
+**Before adding an event listener, ask:**
+- Should this fail with the publisher? → `@EventListener`
+- Should this only run if the publisher succeeded? → `@TransactionalEventListener`
+- Is this a cross-module concern that needs guaranteed delivery? → `@ApplicationModuleListener`
 
-### Without Spring Modulith
+## Publishing Events
+
+Publish within a `@Transactional` method, after the state change:
 
 ```java
-@Configuration
-@EnableAsync
-class AsyncConfig {
-
-    @Bean
-    TaskExecutor applicationEventExecutor() {
-        var executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(4);
-        executor.setMaxPoolSize(8);
-        executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("event-");
-        executor.setRejectedExecutionHandler(new CallerRunsPolicy());
-        return executor;
-    }
+@Transactional
+public Order completeOrder(String orderId) {
+    var order = orderRepository.findById(orderId).orElseThrow();
+    order.complete();
+    orderRepository.save(order);
+    events.publishEvent(new OrderCompleted(order.getId(), order.getTotalAmount(), Instant.now()));
+    return order;
 }
 ```
+
+Publishing outside a transaction with only `@TransactionalEventListener` handlers causes **silent event loss** — no error, no log. Use `fallbackExecution = true` on the listener if non-transactional publishing is intentional.
+
+**Before publishing an event, ask:**
+- Is there an active `@Transactional`? Without one, `@TransactionalEventListener` silently drops the event
+- Does the event carry only data the publisher owns? Never query other domains to enrich
+- Is the event named in past tense? Events describe what happened, not what should happen
+
+## Debugging: Listener Not Firing
+
+Check in this order:
+1. **No active transaction?** — `@TransactionalEventListener` requires a transaction. Without one, event is silently dropped. Set `fallbackExecution = true` or ensure `@Transactional` on publisher
+2. **`@Lazy` bean?** — listeners on `@Lazy` beans are never registered. No error at startup
+3. **Generic type erasure?** — `@EventListener` for `EntityCreatedEvent<Person>` won't match unless the event implements `ResolvableTypeProvider`
+4. **Wrong phase?** — `AFTER_COMMIT` doesn't fire on rollback. Check transaction outcome
+5. **Exception in earlier listener?** — synchronous listeners execute in order; an exception stops subsequent listeners
+
+## @EventListener Details
+
+`@Order(n)` controls synchronous invocation order (lower = first). Without `@Order`, execution order is **undefined**. `@Order` is meaningless for `@Async` listeners.
+
+Synchronous listeners execute sequentially in the publisher's thread. 10 listeners at 50ms each = 500ms added to the publishing method. Move slow work to `@ApplicationModuleListener`.
+
+For ordering, conditional listeners (SpEL), return value chaining, and generic event type erasure workarounds, load `references/patterns.md`.
+
+## Async Events
+
+### @Async + @TransactionalEventListener
 
 ```java
 @Async
 @TransactionalEventListener
 void on(OrderCompleted event) {
-    // Runs in a separate thread after commit
-    // WARNING: No retry on failure unless you add it manually
+    // Runs in separate thread after commit
+    // NO transaction context — JPA calls fail or use auto-commit
+    // NO context propagation (MDC, tracing) without TaskDecorator
 }
 ```
 
-### With Spring Modulith
+Use `TaskDecorator` (e.g., `ContextPropagatingTaskDecorator`) on the executor for MDC/tracing propagation. See spring-framework `references/scheduling-async.md`.
 
-Use `@ApplicationModuleListener` — it handles async, transactions, and retry via the Event Publication Registry. No manual `@EnableAsync` or thread pool needed for module events.
+**Prefer `@ApplicationModuleListener`** — it wraps `@Async` + `@Transactional(REQUIRES_NEW)` + `@TransactionalEventListener` + registry tracking in one annotation.
 
-## Event Publication Registry
+### ApplicationEventMulticaster
 
-Built-in outbox pattern provided by Spring Modulith. Tracks event publications transactionally — if a listener fails, the event is retained for resubmission.
+Customizable via a bean named `applicationEventMulticaster`. Setting a `TaskExecutor` on it makes **ALL** events async globally — including Spring's internal events (`ContextRefreshedEvent`), which causes startup ordering issues. Prefer per-listener `@Async` instead.
+
+## Event Publication Registry (Spring Modulith)
+
+Built-in outbox pattern. Tracks event publications transactionally — failed listeners are retried.
 
 ```yaml
 spring:
   modulith:
     events:
       republish-outstanding-events-on-restart: true
-      completion-mode: UPDATE                              # UPDATE, DELETE, or ARCHIVE
+      completion-mode: UPDATE              # UPDATE, DELETE, or ARCHIVE
       jdbc:
         schema-initialization:
-          enabled: true                                    # Auto-create the event_publication table
+          enabled: true
 ```
 
-### Managing Publications
+### Staleness Monitor (Modulith 2.0)
+
+Automatically marks stuck publications as `FAILED`:
+
+```yaml
+spring:
+  modulith:
+    events:
+      staleness:
+        published: PT1H
+        processing: PT1H
+        check-interval: PT10S
+```
+
+### Resubmission (Modulith 2.0)
 
 ```java
-@Scheduled(fixedDelay = 60_000)
-void resubmitFailedEvents() {
-    incompleteEvents.resubmit(
-        pub -> pub.getPublicationDate().isBefore(Instant.now().minus(Duration.ofMinutes(5)))
-    );
-}
+failedEvents.resubmit(
+    ResubmissionOptions.defaults()
+        .withBatchSize(100)
+        .withMinAge(Duration.ofMinutes(5))
+        .withFilter(pub -> pub.getCompletionAttempts() < 3)
+);
+```
 
-@Scheduled(cron = "0 0 3 * * *")                          // Daily at 3 AM
-void purgeOldEvents() {
-    completedEvents.deletePublicationsOlderThan(Duration.ofDays(30));
+For full registry configuration, completion modes, saga patterns, and event versioning, load `references/patterns.md`.
+
+## Spring Framework 7
+
+### MethodFailureEvent
+
+New event hierarchy for observing method failures:
+
+- **`MethodRollbackEvent`** — published by `TransactionInterceptor` on `@Transactional` rollback. Listen to centralize rollback logging/alerting
+- **`MethodRetryEvent`** — published on `@Retryable` triggered retries
+
+```java
+@EventListener
+void on(MethodRollbackEvent event) {
+    log.warn("Rollback in {}: {}", event.getMethod().getName(), event.getFailure().getMessage());
 }
 ```
 
-See the spring-modulith skill's `references/events.md` for full registry configuration and completion modes.
+### Reactive @TransactionalEventListener
+
+Since Framework 6.1: works with `ReactiveTransactionManager`. Use `TransactionalEventPublisher` to include `TransactionContext` as event source in WebFlux/R2DBC applications.
 
 ## Testing Events
 
-### AssertablePublishedEvents (Synchronous)
+Test listeners as plain units — inject the event directly. For integration tests:
 
 ```java
 @Test
 void shouldPublishOrderCompleted(AssertablePublishedEvents events) {
     orderService.completeOrder("order-1");
-
-    assertThat(events)
-        .contains(OrderCompleted.class)
+    assertThat(events).contains(OrderCompleted.class)
         .matching(OrderCompleted::orderId, "order-1");
 }
 ```
 
-### Scenario API (Async, Spring Modulith)
+**Testing gotchas:**
+- **`@TransactionalEventListener` in `@Transactional` tests** — the test transaction never commits, so `AFTER_COMMIT` listeners never fire. Use `@Commit` or test via Spring Modulith's `Scenario` API
+- **`@ApplicationModuleListener`** — async + own transaction. Use `Scenario.publish(event).andWaitForStateChange(...)` to await side effects
+- **Event Publication Registry** — to verify registry entries in tests, inject `EventPublicationRepository` and assert on publication state
 
-```java
-@ApplicationModuleTest
-class OrderModuleTest {
+For async/cross-module testing with Spring Modulith's `Scenario` API, see the spring-modulith skill.
 
-    @Test
-    void shouldTriggerInventoryOnOrderCompleted(Scenario scenario) {
-        scenario.stimulate(() -> orderService.completeOrder("order-1"))
-            .andWaitForEventOfType(StockReserved.class)
-            .matchingMappedValue(StockReserved::orderId, "order-1")
-            .toArrive();
-    }
-}
-```
+## Anti-Patterns
 
-### Unit Testing Listeners
+- **The Silent Drop** — publishing outside `@Transactional` with only `@TransactionalEventListener` handlers. Event is silently lost. Use `fallbackExecution = true` or ensure transactional context
+- **The Lazy Ghost** — `@EventListener` on a `@Lazy` bean. Listener is never registered, events never arrive, no error
+- **The Erased Generic** — `@EventListener` for `EntityCreatedEvent<Person>` never fires due to type erasure. Implement `ResolvableTypeProvider` on the event class
+- **The Thread-Bare Listener** — `@Async` + `@TransactionalEventListener` without `@Transactional(REQUIRES_NEW)`. Runs with no transaction — JPA calls fail or auto-commit. Use `@ApplicationModuleListener`
+- **The Global Async Trap** — setting `TaskExecutor` on `ApplicationEventMulticaster` makes ALL events async, including Spring internals. Use per-listener `@Async` instead
+- **The Swallowed Failure** — catching and swallowing exceptions in listeners tracked by the Event Publication Registry. Marks publication as complete when work wasn't done
+- **The Circular Chain** — A publishes event → B listens and publishes → A listens. Synchronous: `StackOverflowError`. Async: infinite growth. Design event flows as DAGs
+- **The Slow Publisher** — many synchronous listeners adding hidden latency to the publishing method. Move slow work to async listeners
 
-Test listeners as plain units — inject the event directly:
+## Resource Files
 
-```java
-class NotificationListenerTest {
+Load on demand for specific topics:
 
-    NotificationService notificationService = mock(NotificationService.class);
-    NotificationListener listener = new NotificationListener(notificationService);
-
-    @Test
-    void shouldSendConfirmation() {
-        listener.on(new OrderCompleted("order-1", BigDecimal.TEN, Instant.now()));
-
-        verify(notificationService).sendOrderConfirmation("order-1");
-    }
-}
-```
-
-## NEVER
-
-- **Never use `@EventListener` for cross-module side effects** — it runs synchronously in the publisher's transaction. Listener failures roll back the publisher. Use `@TransactionalEventListener` or `@ApplicationModuleListener`
-- **Never publish events outside a `@Transactional` method** — `@TransactionalEventListener` won't fire without a transaction context. The event is silently lost unless `fallbackExecution = true` is set
-- **Never include mutable objects in event payloads** — events may be processed asynchronously or retried. Mutable payloads cause race conditions. Use records
-- **Never create circular event chains** — if A publishes an event that triggers B, and B publishes an event that triggers A, you get infinite loops. Design event flows as directed acyclic graphs
-- **Never assume exactly-once delivery** — listeners must be idempotent. The Event Publication Registry retries failed deliveries, and async processing may duplicate events on restart
-- **Never publish dozens of fine-grained events per operation** — each event adds overhead (persistence, async dispatch, listener invocation). Publish meaningful domain events, not field-level change notifications
-- **Never catch and swallow exceptions in listeners** — the Event Publication Registry tracks failures for retry. Swallowing exceptions marks the publication as complete when the work wasn't done
-
-## Reference Files
-
-- **`references/patterns.md`** — Advanced patterns: event sourcing basics, saga/choreography, compensation, event versioning, event upcasting
+- **`references/patterns.md`** — Saga/choreography, compensation, event versioning, idempotent listeners, event enrichment, conditional listening, return value chaining, generic type erasure fix, scheduled resubmission
 
 ## References
 
 - [Spring Framework Events](https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-events)
+- [Transactional Event Listeners](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html)
 - [Spring Modulith Events](https://docs.spring.io/spring-modulith/reference/events.html)
-- [@TransactionalEventListener](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html)

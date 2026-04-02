@@ -17,12 +17,12 @@ A skill is a structured markdown document that teaches an AI assistant how to gu
 | [spring-data-jpa](skills/spring-data-jpa/SKILL.md) | Draft | Entities, repositories, queries, projections |
 | [spring-web](skills/spring-web/SKILL.md) | Draft | REST controllers, validation, error handling, CORS |
 | [spring-testing](skills/spring-testing/SKILL.md) | Draft | MockMvc, Testcontainers, Spock, test slices |
-| [spring-events](skills/spring-events/SKILL.md) | Draft | Application events, async processing, event publication registry |
+| [spring-events](skills/spring-events/SKILL.md) | **Reviewed** | Application events, transactional listeners, async processing, event publication registry |
 | [spring-flyway](skills/spring-flyway/SKILL.md) | Draft | Database migrations, naming, versioning, module-aware migrations |
 | [spring-kafka](skills/spring-kafka/SKILL.md) | Draft | Consumers, producers, error handling, testing |
 | [spring-graphql](skills/spring-graphql/SKILL.md) | Draft | DGS/Spring GraphQL, federation, data loaders |
 
-> **Note:** `spring-framework`, `spring-boot`, and `spring-modulith` have been reviewed and refined. All other skills are initial drafts and still work in progress.
+> **Note:** `spring-framework`, `spring-boot`, `spring-modulith`, and `spring-events` have been reviewed and refined. All other skills are initial drafts and still work in progress.
 
 See [CATALOG.md](CATALOG.md) for a browsable index with tags.
 
