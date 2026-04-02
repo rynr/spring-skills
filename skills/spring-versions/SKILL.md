@@ -47,11 +47,11 @@ As of **2026-04-02**:
 | Spring Boot | **4.0.5** | 3.5.13 | 4.1.0-M4 |
 | Spring Framework | **7.0.6** | 6.2.17 | 7.1.x (Nov 2026) |
 | Spring Security | **7.0.4** | 6.5.9 | 7.1.0-M3 |
-| Spring Cloud | **2025.1.1** | 2025.0.x | — |
+| Spring Cloud | **2025.1.1** | 2025.0.2 | — |
 | Spring Data BOM | **2025.1.4** | 2025.0.10 | 2026.0.0-M2 |
 | Spring Modulith | **2.0.5** | 1.4.10 | 2.1.0-M4 |
 | Spring AI | **1.1.4** | 1.0.5 | 2.0.0-M4 |
-| Spring Authorization Server | **1.5.6** | 1.4.8 | — |
+| Spring Authorization Server | **1.5.6** | 1.4.8 | 2.0.0-M2 |
 
 **"Current GA"** = the version to use for new projects.
 **"Maintenance"** = previous line, still receiving patches.
