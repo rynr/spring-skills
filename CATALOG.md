@@ -38,6 +38,11 @@ Browse skills by category or search by tag.
 | [spring-events](skills/spring-events/SKILL.md) | Application events, transactional listeners, async processing, event publication registry | `events` `async` `event-driven` `pub-sub` `transactional-events` |
 | [spring-kafka](skills/spring-kafka/SKILL.md) | Consumers, producers, error handling, testing | `kafka` `messaging` `streaming` `consumers` `producers` |
 
+### AI
+| Skill | Description | Tags |
+|-------|-------------|------|
+| [spring-ai](skills/spring-ai/SKILL.md) | ChatClient, structured output, tool calling, RAG, advisors, chat memory, MCP | `ai` `llm` `rag` `tool-calling` `chatclient` `structured-output` `mcp` |
+
 ### Testing
 | Skill | Description | Tags |
 |-------|-------------|------|
@@ -47,6 +52,7 @@ Browse skills by category or search by tag.
 
 | Tag | Skills |
 |-----|--------|
+| `ai` | spring-ai |
 | `architecture` | spring-modulith |
 | `aop` | spring-framework |
 | `async` | spring-framework, spring-events |
@@ -55,6 +61,7 @@ Browse skills by category or search by tag.
 | `authorization` | spring-security |
 | `auto-configuration` | spring-boot |
 | `configuration` | spring-boot |
+| `chatclient` | spring-ai |
 | `consumers` | spring-kafka |
 | `controllers` | spring-web |
 | `core` | spring-framework, spring-boot |
@@ -71,9 +78,11 @@ Browse skills by category or search by tag.
 | `graphql` | spring-graphql |
 | `jpa` | spring-data-jpa |
 | `lifecycle` | spring-framework |
+| `llm` | spring-ai |
 | `junit` | spring-testing |
 | `jwt` | spring-security |
 | `kafka` | spring-kafka |
+| `mcp` | spring-ai |
 | `messaging` | spring-kafka |
 | `mockmvc` | spring-testing |
 | `modularity` | spring-modulith |
@@ -85,14 +94,17 @@ Browse skills by category or search by tag.
 | `pub-sub` | spring-events |
 | `transactional-events` | spring-events |
 | `queries` | spring-data-jpa |
+| `rag` | spring-ai |
 | `repositories` | spring-data-jpa |
 | `rest` | spring-web |
 | `schema` | spring-flyway |
 | `security` | spring-security |
 | `spock` | spring-testing |
 | `streaming` | spring-kafka |
+| `structured-output` | spring-ai |
 | `testcontainers` | spring-testing |
 | `testing` | spring-testing |
+| `tool-calling` | spring-ai |
 | `transactions` | spring-framework |
 | `validation` | spring-web |
 
@@ -106,3 +118,6 @@ spring-framework + spring-boot + spring-modulith + spring-events + spring-kafka 
 
 **GraphQL API:**
 spring-framework + spring-boot + spring-graphql + spring-data-jpa + spring-security + spring-testing
+
+**AI-powered application:**
+spring-framework + spring-boot + spring-ai + spring-web + spring-data-jpa + spring-testing
