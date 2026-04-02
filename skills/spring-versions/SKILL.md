@@ -86,7 +86,7 @@ Spring Boot releases new major or minor versions every **6 months** (May and Nov
 - You need a Spring Cloud component not yet on 2025.1 → use **3.5.x**
 - You have dependencies requiring Java EE (`javax.*`) → stay on **3.3.x** and plan migration
 
-**For Spring AI:** Use **1.1.x** on Boot 3.4+. Spring AI 2.0 (Boot 4.0) is in milestones — not production-ready yet.
+**For Spring AI:** Use **1.1.x** on Boot 3.4+ or 3.5.x. Spring AI 2.0 targets Boot 4.0 but is still in milestones — use 1.1.x until 2.0 reaches GA.
 
 ## Spring AI Version Alignment
 
