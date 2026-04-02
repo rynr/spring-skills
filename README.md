@@ -8,18 +8,20 @@ A skill is a structured markdown document that teaches an AI assistant how to gu
 
 ## Available Skills
 
-| Skill | Description |
-|-------|-------------|
-| [spring-boot](skills/spring-boot/SKILL.md) | Project setup, configuration, profiles, auto-configuration |
-| [spring-modulith](skills/spring-modulith/SKILL.md) | Module boundaries, events, verification, testing |
-| [spring-security](skills/spring-security/SKILL.md) | OAuth2, JWT, security filters, method security |
-| [spring-data-jpa](skills/spring-data-jpa/SKILL.md) | Entities, repositories, queries, projections |
-| [spring-web](skills/spring-web/SKILL.md) | REST controllers, validation, error handling, CORS |
-| [spring-testing](skills/spring-testing/SKILL.md) | MockMvc, Testcontainers, Spock, test slices |
-| [spring-events](skills/spring-events/SKILL.md) | Application events, async processing, event publication registry |
-| [spring-flyway](skills/spring-flyway/SKILL.md) | Database migrations, naming, versioning, module-aware migrations |
-| [spring-kafka](skills/spring-kafka/SKILL.md) | Consumers, producers, error handling, testing |
-| [spring-graphql](skills/spring-graphql/SKILL.md) | DGS/Spring GraphQL, federation, data loaders |
+| Skill | Status | Description |
+|-------|--------|-------------|
+| [spring-modulith](skills/spring-modulith/SKILL.md) | **Reviewed** | Module boundaries, events, verification, testing |
+| [spring-boot](skills/spring-boot/SKILL.md) | Draft | Project setup, configuration, profiles, auto-configuration |
+| [spring-security](skills/spring-security/SKILL.md) | Draft | OAuth2, JWT, security filters, method security |
+| [spring-data-jpa](skills/spring-data-jpa/SKILL.md) | Draft | Entities, repositories, queries, projections |
+| [spring-web](skills/spring-web/SKILL.md) | Draft | REST controllers, validation, error handling, CORS |
+| [spring-testing](skills/spring-testing/SKILL.md) | Draft | MockMvc, Testcontainers, Spock, test slices |
+| [spring-events](skills/spring-events/SKILL.md) | Draft | Application events, async processing, event publication registry |
+| [spring-flyway](skills/spring-flyway/SKILL.md) | Draft | Database migrations, naming, versioning, module-aware migrations |
+| [spring-kafka](skills/spring-kafka/SKILL.md) | Draft | Consumers, producers, error handling, testing |
+| [spring-graphql](skills/spring-graphql/SKILL.md) | Draft | DGS/Spring GraphQL, federation, data loaders |
+
+> **Note:** Only `spring-modulith` has been thoroughly reviewed and refined. All other skills are initial drafts and still work in progress.
 
 See [CATALOG.md](CATALOG.md) for a browsable index with tags.
 
