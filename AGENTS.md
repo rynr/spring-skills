@@ -41,11 +41,11 @@ Every skill follows the structure defined in `FORMAT.md`:
 - **Code examples**: Show patterns and decisions, not boilerplate. Move worked examples to `examples/`
 - **Triggers must be specific**: "creating JPA entities" not "doing database stuff"
 - **Progressive disclosure**: Agent sees description first, then SKILL.md, then supporting files only when needed
-- All guidance targets **Spring Boot 3.2+** and **Java 17+**
+- All guidance targets **Spring Framework 6.1+ / Spring Boot 3.2+** and **Java 17+**
 
 ## Current Skill Status
 
-10 skills in evaluation (`0.1.0`): spring-boot, spring-web, spring-data-jpa, spring-security, spring-testing, spring-events, spring-flyway, spring-modulith, spring-graphql, spring-kafka
+11 skills in evaluation (`0.1.0`): spring-framework, spring-boot, spring-web, spring-data-jpa, spring-security, spring-testing, spring-events, spring-flyway, spring-modulith, spring-graphql, spring-kafka
 
 ## Plugin Agents
 

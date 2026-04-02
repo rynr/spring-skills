@@ -10,8 +10,9 @@ A skill is a structured markdown document that teaches an AI assistant how to gu
 
 | Skill | Status | Description |
 |-------|--------|-------------|
+| [spring-framework](skills/spring-framework/SKILL.md) | **Reviewed** | DI, bean lifecycle, AOP, proxy mechanics, @Transactional, @Async |
+| [spring-boot](skills/spring-boot/SKILL.md) | **Reviewed** | Project setup, configuration, observability, virtual threads, dev services |
 | [spring-modulith](skills/spring-modulith/SKILL.md) | **Reviewed** | Module boundaries, events, verification, testing |
-| [spring-boot](skills/spring-boot/SKILL.md) | Draft | Project setup, configuration, profiles, auto-configuration |
 | [spring-security](skills/spring-security/SKILL.md) | Draft | OAuth2, JWT, security filters, method security |
 | [spring-data-jpa](skills/spring-data-jpa/SKILL.md) | Draft | Entities, repositories, queries, projections |
 | [spring-web](skills/spring-web/SKILL.md) | Draft | REST controllers, validation, error handling, CORS |
@@ -21,7 +22,7 @@ A skill is a structured markdown document that teaches an AI assistant how to gu
 | [spring-kafka](skills/spring-kafka/SKILL.md) | Draft | Consumers, producers, error handling, testing |
 | [spring-graphql](skills/spring-graphql/SKILL.md) | Draft | DGS/Spring GraphQL, federation, data loaders |
 
-> **Note:** Only `spring-modulith` has been thoroughly reviewed and refined. All other skills are initial drafts and still work in progress.
+> **Note:** `spring-framework`, `spring-boot`, and `spring-modulith` have been reviewed and refined. All other skills are initial drafts and still work in progress.
 
 See [CATALOG.md](CATALOG.md) for a browsable index with tags.
 
@@ -61,10 +62,10 @@ Consult your AI tool's documentation for the most current instructions on loadin
 ### Combining Skills
 
 Skills are designed to be composable. Pick only the ones relevant to your project. For a typical Spring Boot web application, you might use:
-- `spring-boot` + `spring-web` + `spring-data-jpa` + `spring-testing` + `spring-flyway`
+- `spring-framework` + `spring-boot` + `spring-web` + `spring-data-jpa` + `spring-testing` + `spring-flyway`
 
 For an event-driven modular application:
-- `spring-boot` + `spring-modulith` + `spring-events` + `spring-kafka` + `spring-testing`
+- `spring-framework` + `spring-boot` + `spring-modulith` + `spring-events` + `spring-kafka` + `spring-testing`
 
 ## Agents
 

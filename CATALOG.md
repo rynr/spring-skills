@@ -7,7 +7,8 @@ Browse skills by category or search by tag.
 ### Core
 | Skill | Description | Tags |
 |-------|-------------|------|
-| [spring-boot](skills/spring-boot/SKILL.md) | Project setup, configuration, profiles, auto-configuration | `core` `configuration` `profiles` `auto-configuration` |
+| [spring-framework](skills/spring-framework/SKILL.md) | DI, bean lifecycle, AOP, proxy mechanics, @Transactional, @Async, @Configuration | `core` `dependency-injection` `aop` `transactions` `proxies` `lifecycle` `async` |
+| [spring-boot](skills/spring-boot/SKILL.md) | Project setup, configuration, profiles, observability, auto-configuration | `core` `configuration` `profiles` `auto-configuration` `observability` `virtual-threads` |
 
 ### Architecture
 | Skill | Description | Tags |
@@ -47,7 +48,8 @@ Browse skills by category or search by tag.
 | Tag | Skills |
 |-----|--------|
 | `architecture` | spring-modulith |
-| `async` | spring-events |
+| `aop` | spring-framework |
+| `async` | spring-framework, spring-events |
 | `modular-monolith` | spring-modulith |
 | `authentication` | spring-security |
 | `authorization` | spring-security |
@@ -55,8 +57,9 @@ Browse skills by category or search by tag.
 | `configuration` | spring-boot |
 | `consumers` | spring-kafka |
 | `controllers` | spring-web |
-| `core` | spring-boot |
+| `core` | spring-framework, spring-boot |
 | `database` | spring-data-jpa, spring-flyway |
+| `dependency-injection` | spring-framework |
 | `data-loaders` | spring-graphql |
 | `dgs` | spring-graphql |
 | `entities` | spring-data-jpa |
@@ -67,6 +70,7 @@ Browse skills by category or search by tag.
 | `flyway` | spring-flyway |
 | `graphql` | spring-graphql |
 | `jpa` | spring-data-jpa |
+| `lifecycle` | spring-framework |
 | `junit` | spring-testing |
 | `jwt` | spring-security |
 | `kafka` | spring-kafka |
@@ -77,6 +81,7 @@ Browse skills by category or search by tag.
 | `oauth2` | spring-security |
 | `producers` | spring-kafka |
 | `profiles` | spring-boot |
+| `proxies` | spring-framework |
 | `pub-sub` | spring-events |
 | `queries` | spring-data-jpa |
 | `repositories` | spring-data-jpa |
@@ -87,15 +92,16 @@ Browse skills by category or search by tag.
 | `streaming` | spring-kafka |
 | `testcontainers` | spring-testing |
 | `testing` | spring-testing |
+| `transactions` | spring-framework |
 | `validation` | spring-web |
 
 ## Suggested Combinations
 
 **REST API with database:**
-spring-boot + spring-web + spring-data-jpa + spring-flyway + spring-security + spring-testing
+spring-framework + spring-boot + spring-web + spring-data-jpa + spring-flyway + spring-security + spring-testing
 
 **Event-driven modular monolith:**
-spring-boot + spring-modulith + spring-events + spring-kafka + spring-data-jpa + spring-testing
+spring-framework + spring-boot + spring-modulith + spring-events + spring-kafka + spring-data-jpa + spring-testing
 
 **GraphQL API:**
-spring-boot + spring-graphql + spring-data-jpa + spring-security + spring-testing
+spring-framework + spring-boot + spring-graphql + spring-data-jpa + spring-security + spring-testing
