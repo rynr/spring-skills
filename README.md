@@ -66,6 +66,16 @@ Skills are designed to be composable. Pick only the ones relevant to your projec
 For an event-driven modular application:
 - `spring-boot` + `spring-modulith` + `spring-events` + `spring-kafka` + `spring-testing`
 
+## Agents
+
+When installed as a Claude Code plugin, the following agents are available:
+
+| Agent | Description |
+|-------|-------------|
+| `spring-project-analyzer` | Scans a Spring Boot project against skill best practices. Identifies relevant skills, detects anti-patterns, reviews configuration, and produces a structured report |
+
+Agents are triggered automatically when Claude Code detects a matching request (e.g., "analyze this project for Spring best practices").
+
 ## Skill Format
 
 Each skill follows a consistent format documented in [FORMAT.md](FORMAT.md). Skills use YAML frontmatter for metadata and structured markdown for content. This makes them parseable by tools while remaining human-readable.

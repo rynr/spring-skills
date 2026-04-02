@@ -11,13 +11,16 @@ Spring Skills is a curated collection of **agent-agnostic skills** for the Sprin
 ## Repository Structure
 
 ```
+.claude-plugin/
+  plugin.json             # Plugin manifest
+  agents/                 # Autonomous agents for Claude Code
 skills/<skill-name>/
-  SKILL.md              # Main skill file (required)
-  references/           # Deep-dive reference material (optional)
-  examples/             # Worked examples and patterns (optional)
-  scripts/              # Executable scripts (optional)
-CATALOG.md              # Browsable index with tags and suggested combinations
-FORMAT.md               # Skill authoring guide and format specification
+  SKILL.md                # Main skill file (required)
+  references/             # Deep-dive reference material (optional)
+  examples/               # Worked examples and patterns (optional)
+  scripts/                # Executable scripts (optional)
+CATALOG.md                # Browsable index with tags and suggested combinations
+FORMAT.md                 # Skill authoring guide and format specification
 ```
 
 ## Skill Format
@@ -43,6 +46,12 @@ Every skill follows the structure defined in `FORMAT.md`:
 ## Current Skill Status
 
 10 skills in evaluation (`0.1.0`): spring-boot, spring-web, spring-data-jpa, spring-security, spring-testing, spring-events, spring-flyway, spring-modulith, spring-graphql, spring-kafka
+
+## Plugin Agents
+
+The `.claude-plugin/agents/` directory contains autonomous agents available when the plugin is installed:
+
+- **`spring-project-analyzer`** — Audits a Spring Boot project against all skill best practices. Scans build files, configuration, and source code to detect anti-patterns, map relevant skills, and produce a structured report with findings ranked by severity.
 
 ## Working With Skills
 
